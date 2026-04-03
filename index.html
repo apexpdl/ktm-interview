@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>U.S. Visa Interview Simulator</title>
+    <link rel="stylesheet" href="./styles.css?v=20260403h" />
+  </head>
+  <body>
+    <div id="app" class="app" data-stage="intake">
+      <section id="intakeStage" class="stage stage--intake is-active">
+        <div class="intake-shell">
+          <div class="intake-panel">
+            <div class="intake-copy">
+              <span class="eyebrow">Nonimmigrant Visa Unit</span>
+              <h1>Add details if you want.</h1>
+              <p>
+                Leave everything blank to walk in cold. The officer will only know what you
+                choose to provide here.
+              </p>
+              <p id="intakeNotice" class="intake-notice">
+                Voice starts automatically after each question if this browser supports it.
+              </p>
+            </div>
+
+            <form id="setupForm" class="intake-form" autocomplete="off">
+              <label>
+                <span>Name</span>
+                <input name="name" type="text" placeholder="Optional" />
+              </label>
+              <label>
+                <span>University</span>
+                <input name="university" type="text" placeholder="Optional" />
+              </label>
+              <label>
+                <span>COA / Funding snapshot</span>
+                <input
+                  name="coa"
+                  type="text"
+                  placeholder="Optional. Example: 28k after 18k scholarship"
+                />
+              </label>
+              <label>
+                <span>Relatives in US</span>
+                <input name="relativesInUs" type="text" placeholder="Optional" />
+              </label>
+              <label class="intake-form__notes">
+                <span>Extra notes</span>
+                <textarea
+                  name="extraNotes"
+                  rows="4"
+                  placeholder="Optional. Add anything else, or leave blank."
+                ></textarea>
+              </label>
+            </form>
+
+            <section class="officer-panel" aria-label="Officer appearance">
+              <div class="officer-panel__copy">
+                <span class="eyebrow">Officer Appearance</span>
+                <p>Visual and voice only.</p>
+              </div>
+              <label class="officer-select__label" for="officerSelect">
+                <span>Select officer</span>
+                <select id="officerSelect" class="officer-select"></select>
+              </label>
+            </section>
+
+            <div class="intake-footer">
+              <button id="startButton" type="button" class="start-button">START INTERVIEW</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="interviewStage" class="stage stage--interview" aria-hidden="true">
+        <video id="hiddenVideo" autoplay muted playsinline class="hidden-video"></video>
+
+        <header class="room-header">
+          <div class="room-header__unit">
+            <span class="eyebrow">Nonimmigrant Visa Unit</span>
+            <strong>U.S. Embassy Kathmandu</strong>
+          </div>
+          <div class="room-header__meta">
+            <span>Token <strong id="tokenNumber">---</strong></span>
+            <span>Window <strong id="windowNumber">3</strong></span>
+            <span id="statusBadge" class="status-badge">Waiting</span>
+          </div>
+        </header>
+
+        <main class="room-main">
+          <div class="room-lights" aria-hidden="true">
+            <span class="room-light"></span>
+            <span class="room-light"></span>
+          </div>
+
+          <section class="window-shell" aria-label="Consular window">
+            <div class="flag-panel" aria-hidden="true">
+              <div class="flag-panel__stars"></div>
+            </div>
+            <div class="window-shadow" aria-hidden="true"></div>
+            <div id="avatarMount" class="avatar-mount" aria-label="Officer"></div>
+            <div class="glass-layer" aria-hidden="true"></div>
+          </section>
+
+          <section class="counter-shell" aria-hidden="true">
+            <div class="document-tray">
+              <div id="passportCard" class="passport-card" data-action="waiting">
+                Passport received
+              </div>
+            </div>
+            <div class="microphone-grill">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="scanner-unit">
+              <div class="scanner-unit__surface"></div>
+              <div class="scanner-unit__label">Fingerprint Scanner</div>
+            </div>
+          </section>
+
+          <section class="dialogue-shell" aria-live="polite">
+            <span class="dialogue-shell__speaker">Officer</span>
+            <p id="officerLine" class="dialogue-shell__line">Waiting.</p>
+          </section>
+
+          <section class="response-shell">
+            <div id="transcriptLine" class="transcript-line"></div>
+            <p id="fallbackNote" class="fallback-note" hidden>
+              Voice not supported in this browser.
+            </p>
+            <textarea
+              id="typingFallback"
+              class="typing-fallback"
+              rows="2"
+              placeholder="Type your answer and press Enter."
+              hidden
+            ></textarea>
+            <div id="debugLine" class="debug-line"></div>
+          </section>
+
+          <div id="preOverlay" class="overlay" hidden>
+            <div class="overlay-card">
+              <span class="eyebrow">Queue</span>
+              <div id="preToken" class="overlay-card__token">---</div>
+              <p id="preMessage">Wait for your token.</p>
+            </div>
+          </div>
+
+          <div id="decisionOverlay" class="overlay overlay--decision" hidden>
+            <div class="overlay-card overlay-card--decision">
+              <span class="eyebrow">Decision</span>
+              <p id="decisionLine" class="decision-line"></p>
+            </div>
+          </div>
+
+          <div id="summaryOverlay" class="overlay overlay--summary" hidden>
+            <div class="overlay-card overlay-card--summary">
+              <div class="summary-head">
+                <div>
+                  <span class="eyebrow">Post-Interview Summary</span>
+                  <h2 id="summaryDecision" class="summary-decision">Decision</h2>
+                </div>
+                <div class="summary-actions">
+                  <button id="exportSummaryButton" type="button" class="summary-button">
+                    Export Summary
+                  </button>
+                  <button id="printSummaryButton" type="button" class="summary-button">
+                    Print Summary
+                  </button>
+                  <button id="resetButton" type="button" class="reset-button">New Interview</button>
+                </div>
+              </div>
+
+              <div class="summary-grid">
+                <section class="summary-block">
+                  <h3>Strengths</h3>
+                  <ul id="summaryStrengths" class="summary-list"></ul>
+                </section>
+
+                <section class="summary-block">
+                  <h3>Weaknesses / Red Flags</h3>
+                  <ul id="summaryWeaknesses" class="summary-list"></ul>
+                </section>
+
+                <section class="summary-block">
+                  <h3>Officer Notes</h3>
+                  <p id="summaryNotes" class="summary-copy"></p>
+                </section>
+
+                <section class="summary-block">
+                  <h3>Advice / Reflection</h3>
+                  <ul id="summaryAdvice" class="summary-list"></ul>
+                </section>
+
+                <section class="summary-block summary-block--wide">
+                  <h3>Transcript</h3>
+                  <div id="summaryTranscript" class="summary-transcript"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <script type="module" src="./main.js?v=20260403h"></script>
+  </body>
+</html>
